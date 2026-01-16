@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bio | Весомый</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: radial-gradient(circle at top, #14001f, #050006 70%);
+    color: #fff;
+    min-height: 200vh;
+    overflow-x: hidden;
+}
+
+/* ===== СНЕЖИНКИ ===== */
+#snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.snowflake {
+    position: absolute;
+    top: -20px;
+    animation: fall linear infinite;
+    opacity: .8;
+}
+
+@keyframes fall {
+    from { transform: translateY(-20px); }
+    to   { transform: translateY(120vh); }
+}
+
+/* ===== ОСНОВНОЙ БЛОК ===== */
+.wrapper {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    padding: 120px 20px;
+}
+
+.card {
+    width: 100%;
+    max-width: 900px;
+    background: rgba(20, 10, 35, 0.65);
+    backdrop-filter: blur(20px);
+    border-radius: 30px;
+    padding: 50px 60px;
+    border: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 0 60px rgba(150, 80, 255, .25);
+    transition: transform .3s ease;
+}
+
+/* ===== ТЕКСТ ===== */
+h1 {
+    font-size: 3rem;
+    margin-bottom: 40px;
+    background: linear-gradient(90deg, #c084fc, #60a5fa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.item {
+    display: flex;
+    gap: 18px;
+    padding: 18px 0;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+    cursor: grab;
+    transition: transform .2s ease;
+}
+
+.item:last-child {
+    border-bottom: none;
+}
+
+.icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(140, 80, 255, .2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c084fc;
+    flex-shrink: 0;
+}
+
+.label {
+    font-size: .9rem;
+    color: #aaa;
+}
+
+.value {
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* ===== АКТИВНЫЙ ЭЛЕМЕНТ ===== */
+.item.active {
+    transform: scale(1.25);
+    cursor: grabbing;
+    z-index: 10;
+}
+
+/* ===== МОБИЛКИ ===== */
+@media (max-width: 768px) {
+    .card {
+        padding: 40px 25px;
+    }
+
+    h1 {
+        font-size: 2.4rem;
+    }
+
+    .value {
+        font-size: 1.2rem;
+    }
+}
+</style>
+</head>
+<body>
+
+<div id="snow"></div>
+
+<div class="wrapper">
+    <div class="card">
+
+        <h1 class="draggable">Моё био</h1>
+
+        <div class="item draggable">
+            <div class="icon"><i class="fab fa-telegram"></i></div>
+            <div>
+                <div class="label">Основной аккаунт</div>
+                <div class="value">@BECOMbIU</div>
+            </div>
+        </div>
+
+        <div class="item draggable">
+            <div class="icon"><i class="fas fa-check-circle"></i></div>
+            <div>
+                <div class="label">Валидных аккаунтов</div>
+                <div class="value">9</div>
+            </div>
+        </div>
+
+        <div class="item draggable">
+            <div class="icon"><i class="fas fa-crown"></i></div>
+            <div>
+                <div class="label">Каста</div>
+                <div class="value">Мирный</div>
+            </div>
+        </div>
+
+        <div class="item draggable">
+            <div class="icon"><i class="fas fa-birthday-cake"></i></div>
+            <div>
+                <div class="label">Возраст</div>
+                <div class="value">16 лет</div>
+            </div>
+        </div>
+
+        <div class="item draggable">
+            <div class="icon"><i class="fas fa-user"></i></div>
+            <div>
+                <div class="label">Имя</div>
+                <div class="value">Денис</div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+/* ===== СНЕЖИНКИ ===== */
+const snow = document.getElementById("snow");
+for (let i = 0; i < 50; i++) {
+    const s = document.createElement("div");
+    s.className = "snowflake";
+    s.innerHTML = "❄";
+    s.style.left = Math.random() * 100 + "vw";
+    s.style.fontSize = (0.6 + Math.random() * 1.2) + "em";
+    s.style.animationDuration = (10 + Math.random() * 10) + "s";
+    s.style.animationDelay = Math.random() * 10 + "s";
+    snow.appendChild(s);
+}
+
+/* ===== ПЛАВНЫЙ DRAG + SCALE (БЕЗ ЛАГОВ) ===== */
+document.querySelectorAll(".draggable").forEach(el => {
+    let startX = 0, startY = 0;
+    let currentX = 0, currentY = 0;
+    let dragging = false;
+
+    el.style.touchAction = "none"; // КРИТИЧНО для мобил
+
+    el.addEventListener("pointerdown", e => {
+        dragging = true;
+        el.setPointerCapture(e.pointerId);
+
+        startX = e.clientX - currentX;
+        startY = e.clientY - currentY;
+
+        el.classList.add("active");
+        document.body.style.overflow = "hidden"; // блок скролла
+    });
+
+    el.addEventListener("pointermove", e => {
+        if (!dragging) return;
+
+        currentX = e.clientX - startX;
+        currentY = e.clientY - startY;
+
+        el.style.transform =
+            `translate3d(${currentX}px, ${currentY}px, 0) scale(1.25)`;
+    });
+
+    el.addEventListener("pointerup", () => {
+        dragging = false;
+        el.classList.remove("active");
+
+        // ПЛАВНЫЙ ВОЗВРАТ
+        el.style.transition = "transform 0.35s cubic-bezier(.2,.8,.2,1)";
+        el.style.transform = "translate3d(0,0,0) scale(1)";
+
+        setTimeout(() => {
+            el.style.transition = "";
+            currentX = 0;
+            currentY = 0;
+        }, 350);
+
+        document.body.style.overflow = "";
+    });
+
+    el.addEventListener("pointercancel", () => {
+        dragging = false;
+        el.style.transform = "translate3d(0,0,0) scale(1)";
+        document.body.style.overflow = "";
+    });
+});
+</script>
